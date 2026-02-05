@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+  <title>Valentinsdag 💘</title>
+  <meta name="description" content="Et vigtigt spørgsmål… 💘" />
+
+  <!-- Pæn deling (iMessage/SoMe bruger ofte disse) -->
+  <meta property="og:title" content="Vil du være min Valentinsdate? 💘" />
+  <meta property="og:description" content="Du kan vælge Ja eller Nej… hvis du kan fange den 😄" />
+  <!-- Hvis du senere vil have et billede ved deling: lav en /share.jpg og sæt den her -->
+  <!-- <meta property="og:image" content="share.jpg" /> -->
+
+  <!-- iPhone “app”-feel når man føjer til hjemmeskærm -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#ff4d88" />
+
+  <style>
+    :root { --pink:#ff4d88; --soft:#fff7fb; --border:#ffd1e1; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #ffe6ef, #ffffff);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom) 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .card{
+      width: min(720px, 94vw);
+      background: white;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 18px 50px rgba(0,0,0,.12);
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+    h1{ margin: 4px 0 8px; font-size: clamp(24px, 5vw, 36px); }
+    p{ margin: 0 0 14px; color:#444; line-height:1.35; }
+    .playground{
+      position: relative;
+      height: clamp(260px, 42vh, 360px);
+      border: 2px dashed var(--border);
+      border-radius: 18px;
+      background: #fff;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    .btn{
+      border: 0;
+      border-radius: 999px;
+      padding: 16px 22px;
+      font-size: 18px;
+      font-weight: 650;
+      cursor: pointer;
+      user-select: none;
+      min-width: 140px;
+      box-shadow: 0 10px 22px rgba(0,0,0,.08);
+    }
+    .btn:active{ transform: scale(0.98); }
+
+    #yes{
+      position: absolute;
+      left: 38%;
+      top: 52%;
+      transform: translate(-50%, -50%) scale(1);
+      background: var(--pink);
+      color: #fff;
+      box-shadow: 0 12px 26px rgba(255,77,136,.28);
+    }
+    #no{
+      position: absolute;
+      left: 66%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      background: #f2f2f2;
+      color: #333;
+    }
+
+    #msg{
+      margin-top: 14px;
+      font-size: 18px;
+      font-weight: 700;
+      min-height: 1.4em;
+      color: #1a7f37;
+    }
+
+    /* Flyvende hjerter i baggrunden */
+    .heart{
+      position: fixed;
+      left: 0; top: 0;
+      font-size: 18px;
+      opacity: .75;
+      pointer-events: none;
+      z-index: 1;
+      animation: floatUp linear forwards;
+    }
+    @keyframes floatUp{
+      from { transform: translate(var(--x), 110vh) scale(.9); opacity: 0; }
+      10% { opacity: .75; }
+      to   { transform: translate(var(--x), -15vh) scale(1.25); opacity: 0; }
+    }
+
+    /* Små skærme: lidt mere luft */
+    @media (max-width: 420px){
+      .btn{ min-width: 132px; padding: 16px 18px; }
+      #yes{ left: 36%; }
+      #no{ left: 68%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>Vil du være min Valentinsdate? 💘</h1>
+    <p>Du kan vælge <b>Ja</b> eller <b>Nej</b>… hvis du kan fange den 😄</p>
+
+    <div class="playground" id="playground" aria-label="Valentins-legeplads">
+      <button class="btn" id="yes">Ja 💖</button>
+      <button class="btn" id="no">Nej 🙈</button>
+    </div>
+
+    <div id="msg"></div>
+  </div>
+
+  <script>
+    const playground = document.getElementById("playground");
+    const noBtn = document.getElementById("no");
+    const yesBtn = document.getElementById("yes");
+    const msg = document.getElementById("msg");
+
+    let yesScale = 1;
+
+    function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+    function moveNoButton() {
+      const area = playground.getBoundingClientRect();
+      const btn = noBtn.getBoundingClientRect();
+
+      // hold den inde i boksen + lidt margin
+      const pad = 10;
+      const maxX = area.width - btn.width - pad;
+      const maxY = area.height - btn.height - pad;
+
+      const x = pad + Math.random() * Math.max(0, maxX - pad);
+      const y = pad + Math.random() * Math.max(0, maxY - pad);
+
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top  = `${y}px`;
+      noBtn.style.transform = "translate(0,0)";
+
+      // "Ja" vokser lidt hver gang 😈
+      yesScale = clamp(yesScale + 0.12, 1, 2.2);
+      yesBtn.style.transform = `translate(-50%, -50%) scale(${yesScale})`;
+    }
+
+    // Desktop: når musen nærmer sig
+    noBtn.addEventListener("mouseenter", moveNoButton);
+    noBtn.addEventListener("mouseover", moveNoButton);
+
+    // Mobil: når hun forsøger at trykke (touch)
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault(); // så der ikke “klikkes” rigtigt
+      moveNoButton();
+    }, { passive: false });
+
+    // Ekstra sikkerhed: hvis den alligevel bliver klikket
+    noBtn.addEventListener("click", moveNoButton);
+
+    yesBtn.addEventListener("click", () => {
+      msg.textContent = "YAAAY 💕 Jeg glæder mig! Skal vi sige middag + dessert? 😍";
+      noBtn.remove();
+      yesBtn.style.transform = "translate(-50%, -50%) scale(1.55)";
+      burstConfetti();
+    });
+
+    // Små hjerter i baggrunden
+    setInterval(() => {
+      const h = document.createElement("div");
+      h.className = "heart";
+      h.textContent = Math.random() < 0.5 ? "💖" : "💘";
+      const x = Math.random() * 100;
+      h.style.setProperty("--x", x + "vw");
+      const dur = 3500 + Math.random() * 3500;
+      h.style.animationDuration = dur + "ms";
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), dur + 200);
+    }, 450);
+
+    // “Konfetti” med emojis (ingen libraries)
+    function burstConfetti(){
+      const emojis = ["💖","✨","💘","🌹","🥰"];
+      for(let i=0;i<26;i++){
+        const c = document.createElement("div");
+        c.className = "heart";
+        c.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        c.style.fontSize = (16 + Math.random()*18) + "px";
+        const x = 20 + Math.random()*60;
+        c.style.setProperty("--x", x + "vw");
+        const dur = 1800 + Math.random()*1800;
+        c.style.animationDuration = dur + "ms";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), dur + 200);
+      }
+    }
+  </script>
+</body>
+</html>
